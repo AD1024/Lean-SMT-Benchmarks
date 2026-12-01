@@ -10,7 +10,16 @@ local Sine Qua Non selector; the driver sets the solver and wallclock limits.
 
 open Lean Elab Tactic
 
+/-- `hammer [...]` accepts only global constants, and already uses the local
+context, so names of local hypotheses are dropped rather than passed twice. -/
+private def globalPremises (premises : TSyntaxArray `term) : TacticM (TSyntaxArray `term) :=
+  withMainContext do
+    let lctx ← getLCtx
+    return premises.filter fun premise =>
+      !(premise.raw.isIdent && (lctx.findFromUserName? premise.raw.getId).isSome)
+
 private def runBenchmarkHammer (premises : TSyntaxArray `term) : TacticM Unit := do
+  let premises ← globalPremises premises
   let tactic ←
     if premises.isEmpty then `(tactic| hammer) else `(tactic| hammer [$premises,*])
   let start ← IO.monoMsNow
