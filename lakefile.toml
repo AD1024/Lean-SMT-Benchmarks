@@ -1,12 +1,13 @@
 name = "Curated"
 defaultTargets = ["Curated"]
 
-# The base branch carries the cases and needs nothing but Lean itself, because
-# the tactic it binds -- `grind` -- is part of core. Each backend lives on its
-# own branch, which adds exactly the dependency that backend needs and rebinds
-# `benchmark_tactic` to call it. Nothing here mediates that call.
+# LeanHammer at Lean 4.32 with local premise selection: the `tacas-baseline`
+# branch of the fork. It pins the same Duper and lean-smt revisions as the
+# `duper` and `lean-smt` branches.
+[[require]]
+name = "Hammer"
+git = "https://github.com/AD1024/LeanHammer.git"
+rev = "774dd3121cf43f133d32c41ef9e2c7e50d9db0f2"
 
-# Only the root module is a default target, so `lake build` compiles the
-# harness without elaborating any case. A case runs when a driver names it.
 [[lean_lib]]
 name = "Curated"
